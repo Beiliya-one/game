@@ -144,7 +144,10 @@
       letter-spacing: 3px;
     }
 
-    .hero-card .name { font-size: 17px; font-weight: 700; margin-top: 8px; line-height: 1.2; }
+    .hero-card .name { font-size: 17px; font-weight: 700; margin-top: 8px; line-height: 1.2; word-break: keep-all; }
+    /* 名字较长（如“元流之子(辅助)”）时自动缩小，避免折行 */
+    .hero-card .name.long { font-size: 13px; letter-spacing: -0.2px; }
+    .cols-1 .hero-card .name.long { font-size: 22px; }
     .hero-card .title { font-size: 11px; color: var(--muted); margin-top: 4px; }
     .cols-1 .hero-card .name { font-size: 30px; }
     .cols-1 .hero-card .title { font-size: 14px; }
@@ -390,7 +393,9 @@
 
     // 渲染某张卡片（更新图片 / 名字 / 称号）
     function renderCard(card, h) {
-      card.querySelector('.name').textContent = h.cname;
+      const nameEl = card.querySelector('.name');
+      nameEl.textContent = h.cname;
+      nameEl.classList.toggle('long', h.cname.length > 4);
       card.querySelector('.title').textContent = h.title;
       const img = card.querySelector('img');
       const fb  = card.querySelector('.fb');

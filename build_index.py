@@ -16,11 +16,16 @@ def should_keep(h):
         return False
     if h.get("new_type") == 1:         # 非正式服英雄
         return False
-    if h.get("cname") == "心魔六耳":    # 孙悟空命格形态
-        return False
-    if "元流之子" in h.get("cname", ""):  # 元流之子各形态
-        return False
     return True
+
+
+# 官方 roles 个别条目与英雄实际定位矛盾，这里做人工修正：
+#   547 卢雅那：官方写 5(游走)，实际是射手/发育路
+#   138 王维：  官方写 2(打野)，实际是法师/中路
+ROLE_OVERRIDE = {
+    547: "4",
+    138: "3",
+}
 
 
 kept = [h for h in raw if should_keep(h)]
@@ -34,7 +39,7 @@ for h in kept:
     ename = h["ename"]
     cname = json.dumps(h["cname"], ensure_ascii=False)
     title = json.dumps(h.get("title", ""), ensure_ascii=False)
-    roles = json.dumps(h.get("roles", ""), ensure_ascii=False)
+    roles = json.dumps(ROLE_OVERRIDE.get(ename, h.get("roles", "")), ensure_ascii=False)
     lines.append(f'    {{ "ename": {ename}, "cname": {cname}, "title": {title}, "roles": {roles} }}')
 data_str = "[\n" + ",\n".join(lines) + "\n  ]"
 
@@ -184,7 +189,10 @@ HTML = r'''<!DOCTYPE html>
       letter-spacing: 3px;
     }
 
-    .hero-card .name { font-size: 17px; font-weight: 700; margin-top: 8px; line-height: 1.2; }
+    .hero-card .name { font-size: 17px; font-weight: 700; margin-top: 8px; line-height: 1.2; word-break: keep-all; }
+    /* 名字较长（如“元流之子(辅助)”）时自动缩小，避免折行 */
+    .hero-card .name.long { font-size: 13px; letter-spacing: -0.2px; }
+    .cols-1 .hero-card .name.long { font-size: 22px; }
     .hero-card .title { font-size: 11px; color: var(--muted); margin-top: 4px; }
     .cols-1 .hero-card .name { font-size: 30px; }
     .cols-1 .hero-card .title { font-size: 14px; }
@@ -233,7 +241,8 @@ HTML = r'''<!DOCTYPE html>
 
   <script>
     // ===== 英雄数据（已过滤，内嵌，避免 fetch 本地文件跨域报错） =====
-    // 名单里已去掉：isLimitHero 为 true、new_type 为 1、“心魔六耳”、所有“元流之子”变体。
+    // 名单里只去掉：isLimitHero 为 true、new_type 为 1 的条目（体验服/未上线英雄）。
+    // 心魔六耳、元流之子各形态均已包含在内。
     // 想增删英雄，直接改这个数组即可。roles 是分路，用 | 分隔：
     //   1=对抗路  2=打野  3=中路  4=射手  5=辅助
     const heroList = __HERO_DATA__;
@@ -277,6 +286,11 @@ HTML = r'''<!DOCTYPE html>
       return 'https://game.gtimg.cn/images/yxzj/img201606/skin/hero-info/' + ename + '/' + ename + '-bigskin-1.jpg';
     }
 
+    // 官方小头像（新英雄没有大图时的兜底）
+    function imgUrlSmall(ename) {
+      return 'https://game.gtimg.cn/images/yxzj/img201606/heroimg/' + ename + '/' + ename + '.jpg';
+    }
+
     // 取英雄的分路列表
     function heroLanes(h) { return (h.roles || '').split('|').filter(Boolean); }
     function laneLabel(role) { return (LANES.find(l => l.role === role) || {}).label || ''; }
@@ -290,16 +304,25 @@ HTML = r'''<!DOCTYPE html>
 
     // 渲染某张卡片（更新图片 / 名字 / 称号）
     function renderCard(card, h) {
-      card.querySelector('.name').textContent = h.cname;
+      const nameEl = card.querySelector('.name');
+      nameEl.textContent = h.cname;
+      nameEl.classList.toggle('long', h.cname.length > 4);
       card.querySelector('.title').textContent = h.title;
       const img = card.querySelector('img');
       const fb  = card.querySelector('.fb');
       // 先清掉上一次的 onerror，避免上次加载失败影响本次（修复“图片不更新”）
       img.onerror = null;
+      img.dataset.fallback = '';
       img.style.display = 'block';
       fb.style.display = 'none';
       img.src = imgUrl(h.ename);
+      // 大图 404 时先用官方小头像顶上，小头像也没有再显示英雄名
       img.onerror = function () {
+        if (img.dataset.fallback !== 'small') {
+          img.dataset.fallback = 'small';
+          img.src = imgUrlSmall(h.ename);
+          return;
+        }
         img.style.display = 'none';
         fb.textContent = h.cname;
         fb.style.display = 'flex';
