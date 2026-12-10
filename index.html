@@ -193,7 +193,8 @@
 
   <script>
     // ===== 英雄数据（已过滤，内嵌，避免 fetch 本地文件跨域报错） =====
-    // 名单里已去掉：isLimitHero 为 true、new_type 为 1、“心魔六耳”、所有“元流之子”变体。
+    // 名单里只去掉：isLimitHero 为 true、new_type 为 1 的条目（体验服/未上线英雄）。
+    // 心魔六耳、元流之子各形态均已包含在内。
     // 想增删英雄，直接改这个数组即可。roles 是分路，用 | 分隔：
     //   1=对抗路  2=打野  3=中路  4=射手  5=辅助
     const heroList = [
@@ -213,6 +214,7 @@
     { "ename": 118, "cname": "孙膑", "title": "逆流之时", "roles": "5" },
     { "ename": 119, "cname": "扁鹊", "title": "善恶怪医", "roles": "3" },
     { "ename": 167, "cname": "孙悟空", "title": "齐天大圣", "roles": "2" },
+    { "ename": 549, "cname": "心魔六耳", "title": "孙悟空命格", "roles": "2|1" },
     { "ename": 120, "cname": "白起", "title": "最终兵器", "roles": "1" },
     { "ename": 121, "cname": "芈月", "title": "永恒之月", "roles": "1|2" },
     { "ename": 123, "cname": "吕布", "title": "无双之魔", "roles": "1" },
@@ -315,15 +317,20 @@
     { "ename": 563, "cname": "海诺", "title": "命运之引", "roles": "3|1" },
     { "ename": 519, "cname": "敖隐", "title": "凌霄真龙", "roles": "4" },
     { "ename": 517, "cname": "大司命", "title": "肃归之戈", "roles": "2|1" },
+    { "ename": 582, "cname": "元流之子(法师)", "title": "万妙之心", "roles": "3" },
+    { "ename": 581, "cname": "元流之子(坦克)", "title": "止戈之道", "roles": "1|2" },
     { "ename": 577, "cname": "少司缘", "title": "聆愿之祝", "roles": "5" },
     { "ename": 558, "cname": "影", "title": "黯羽东君", "roles": "1|2" },
     { "ename": 177, "cname": "苍", "title": "苍狼末裔", "roles": "4|2" },
     { "ename": 550, "cname": "空空儿", "title": "笑面诡手", "roles": "5" },
+    { "ename": 584, "cname": "元流之子(射手)", "title": "沉舟之志", "roles": "4" },
     { "ename": 151, "cname": "孙权", "title": "定旌之谋", "roles": "4" },
     { "ename": 172, "cname": "蚩奼", "title": "五兵之主", "roles": "1|2" },
+    { "ename": 585, "cname": "元流之子(辅助)", "title": "守望之诺", "roles": "5" },
     { "ename": 188, "cname": "大禹", "title": "鼎镇山河", "roles": "5" },
-    { "ename": 547, "cname": "卢雅那", "title": "蛇焰使者", "roles": "5" },
-    { "ename": 138, "cname": "王维", "title": "空山遗客", "roles": "2" }
+    { "ename": 583, "cname": "元流之子(刺客)", "title": "守望之诺", "roles": "2" },
+    { "ename": 547, "cname": "卢雅那", "title": "蛇焰使者", "roles": "4" },
+    { "ename": 138, "cname": "王维", "title": "空山遗客", "roles": "3" }
   ];
 
     // ===== 配置 =====
@@ -365,6 +372,11 @@
       return 'https://game.gtimg.cn/images/yxzj/img201606/skin/hero-info/' + ename + '/' + ename + '-bigskin-1.jpg';
     }
 
+    // 官方小头像（新英雄没有大图时的兜底）
+    function imgUrlSmall(ename) {
+      return 'https://game.gtimg.cn/images/yxzj/img201606/heroimg/' + ename + '/' + ename + '.jpg';
+    }
+
     // 取英雄的分路列表
     function heroLanes(h) { return (h.roles || '').split('|').filter(Boolean); }
     function laneLabel(role) { return (LANES.find(l => l.role === role) || {}).label || ''; }
@@ -384,10 +396,17 @@
       const fb  = card.querySelector('.fb');
       // 先清掉上一次的 onerror，避免上次加载失败影响本次（修复“图片不更新”）
       img.onerror = null;
+      img.dataset.fallback = '';
       img.style.display = 'block';
       fb.style.display = 'none';
       img.src = imgUrl(h.ename);
+      // 大图 404 时先用官方小头像顶上，小头像也没有再显示英雄名
       img.onerror = function () {
+        if (img.dataset.fallback !== 'small') {
+          img.dataset.fallback = 'small';
+          img.src = imgUrlSmall(h.ename);
+          return;
+        }
         img.style.display = 'none';
         fb.textContent = h.cname;
         fb.style.display = 'flex';
