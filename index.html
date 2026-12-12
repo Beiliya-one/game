@@ -5,177 +5,362 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>王者荣耀 · 英雄抽签</title>
   <style>
-    /* ===== 全局配色（想换主题改这里） ===== */
+    /* ===== 主题 ===== */
     :root {
-      --gold: #e8b34b;        /* 主金色 */
-      --gold-dark: #c9972f;   /* 金色暗部 */
-      --bg-1: #0b1a2a;        /* 背景深蓝 */
-      --bg-2: #16324a;
-      --card: #122336;        /* 卡片背景 */
-      --text: #eef3f8;        /* 主文字 */
-      --muted: #8fa3b5;       /* 次要灰色文字 */
+      --gold: #f0c674;
+      --gold-light: #ffe1a0;
+      --gold-deep: #c99a44;
+      --bg-0: #060b16;
+      --bg-1: #0a1526;
+      --bg-2: #14304e;
+      --card: rgba(18, 32, 52, .78);
+      --text: #f3f7fc;
+      --muted: #8fa0b6;
+      --line: rgba(240, 198, 116, .16);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
+    html, body { background: var(--bg-0); }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
       min-height: 100vh;
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-      padding: 28px 14px 40px;
+      display: flex; align-items: flex-start; justify-content: center;
+      padding: 30px 14px 150px;
       color: var(--text);
-      background: radial-gradient(1100px 700px at 50% -10%, var(--bg-2) 0%, var(--bg-1) 55%);
+      background:
+        radial-gradient(1100px 560px at 50% -18%, rgba(52, 92, 150, .55), transparent 62%),
+        radial-gradient(680px 480px at 108% 6%, rgba(240, 198, 116, .12), transparent 55%),
+        radial-gradient(820px 620px at -6% 104%, rgba(63, 214, 200, .10), transparent 58%),
+        linear-gradient(180deg, #0a1526 0%, #060b16 100%);
+      background-attachment: fixed;
+      background-repeat: no-repeat;
     }
 
     .app { width: 100%; max-width: 420px; text-align: center; }
 
-    .app h1 { font-size: 22px; font-weight: 700; letter-spacing: 2px; color: var(--gold); margin-bottom: 6px; }
-    .app .sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+    .app h1 {
+      font-size: 26px; font-weight: 800; letter-spacing: 4px; line-height: 1.25;
+      background: linear-gradient(180deg, #fff6dc 0%, #f8d98e 42%, #e2a94e 100%);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent; color: transparent;
+      margin-bottom: 8px;
+    }
+    .app .sub { font-size: 13px; color: var(--muted); letter-spacing: 1px; margin-bottom: 14px; }
+    .divider {
+      height: 1px; max-width: 260px; margin: 0 auto 20px; position: relative;
+      background: linear-gradient(90deg, transparent, rgba(240, 198, 116, .55), transparent);
+    }
+    .divider::after {
+      content: ''; position: absolute; left: 50%; top: 50%;
+      width: 7px; height: 7px; transform: translate(-50%, -50%) rotate(45deg);
+      background: linear-gradient(135deg, var(--gold-light), var(--gold-deep));
+      box-shadow: 0 0 10px rgba(240, 198, 116, .7);
+    }
 
-    /* ===== 选择器面板 ===== */
+    /* 面板 */
     .panel {
-      background: linear-gradient(180deg, #172b40, var(--card));
-      border: 1px solid rgba(232, 179, 75, .2);
-      border-radius: 18px;
-      padding: 16px 14px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, .35);
+      background: linear-gradient(160deg, rgba(255, 255, 255, .055), rgba(255, 255, 255, .015)), var(--card);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 18px 16px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .05);
       margin-bottom: 16px;
       text-align: left;
     }
-    .group + .group { margin-top: 14px; }
-    .group-label { font-size: 12px; color: var(--muted); letter-spacing: 1px; margin-bottom: 8px; }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .group + .group { margin-top: 16px; }
+    .group-label {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; color: var(--muted); letter-spacing: 1.5px; margin-bottom: 10px;
+    }
+    .group-label::before {
+      content: ''; width: 6px; height: 6px; flex: 0 0 auto; border-radius: 1px;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold-deep));
+      transform: rotate(45deg);
+      box-shadow: 0 0 8px rgba(240, 198, 116, .6);
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 9px; }
 
     .chip {
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, .18);
-      background: rgba(255, 255, 255, .04);
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1;
+      padding: 9px 16px; border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, .13);
+      background: rgba(255, 255, 255, .045);
+      color: var(--muted); font-size: 14px; line-height: 1;
       cursor: pointer;
-      transition: all .15s ease;
+      transition: transform .12s ease, box-shadow .2s ease, background .2s ease, color .2s ease, border-color .2s ease;
     }
-    .chip:active { transform: scale(.96); }
+    .chip:hover { border-color: rgba(240, 198, 116, .4); color: var(--text); }
+    .chip:active { transform: scale(.95); }
     .chip.active {
-      color: #1a1205;
-      background: linear-gradient(180deg, #ffd98a, var(--gold));
+      color: #2a1b04;
+      background: linear-gradient(180deg, #ffe1a0, #f0c674 55%, #d9a44a);
       border-color: transparent;
-      font-weight: 600;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(240, 198, 116, .38), inset 0 1px 0 rgba(255, 255, 255, .55);
+      transform: translateY(-1px);
     }
     .chip:disabled { opacity: .5; cursor: not-allowed; }
 
-    /* ===== 操作按钮 ===== */
+    /* 分路选中色（仅限分路区，避免影响人数/幸运儿） */
+    #laneChips .chip[data-key="1"].active { background: linear-gradient(180deg, #ffc0ac, #ff7a5c); box-shadow: 0 6px 18px rgba(255, 122, 92, .4), inset 0 1px 0 rgba(255, 255, 255, .5); }
+    #laneChips .chip[data-key="2"].active { background: linear-gradient(180deg, #d0b2ff, #a06bff); box-shadow: 0 6px 18px rgba(160, 107, 255, .4), inset 0 1px 0 rgba(255, 255, 255, .5); }
+    #laneChips .chip[data-key="3"].active { background: linear-gradient(180deg, #a5d6ff, #4aa8ff); box-shadow: 0 6px 18px rgba(74, 168, 255, .4), inset 0 1px 0 rgba(255, 255, 255, .5); }
+    #laneChips .chip[data-key="4"].active { background: linear-gradient(180deg, #a2f2c4, #4ad98a); box-shadow: 0 6px 18px rgba(74, 217, 138, .4), inset 0 1px 0 rgba(255, 255, 255, .5); }
+    #laneChips .chip[data-key="5"].active { background: linear-gradient(180deg, #96f3ec, #3fd6c8); box-shadow: 0 6px 18px rgba(63, 214, 200, .4), inset 0 1px 0 rgba(255, 255, 255, .5); }
+
+    /* 操作按钮 */
     .actions { display: flex; gap: 10px; }
     .btn {
-      font-size: 18px; font-weight: 700; letter-spacing: 3px;
-      color: #1a1205;
-      background: linear-gradient(180deg, #ffd98a, var(--gold) 55%, var(--gold-dark));
+      font-size: 18px; font-weight: 800; letter-spacing: 3px;
+      color: #2a1b04;
+      background: linear-gradient(180deg, #ffe1a0, #f0c674 48%, #d9a44a);
       border: none; border-radius: 999px;
-      padding: 15px 0;
-      cursor: pointer;
-      flex: 1;
-      box-shadow: 0 10px 24px rgba(232, 179, 75, .28), inset 0 1px 0 rgba(255, 255, 255, .5);
+      padding: 16px 0; cursor: pointer; flex: 1;
+      box-shadow: 0 12px 28px rgba(240, 198, 116, .32), inset 0 1px 0 rgba(255, 255, 255, .6);
       transition: transform .08s ease, box-shadow .2s ease, filter .2s ease;
     }
-    .btn:active { transform: translateY(2px) scale(.99); box-shadow: 0 6px 14px rgba(232, 179, 75, .22); }
-    .btn:disabled { filter: grayscale(.4); opacity: .7; cursor: not-allowed; }
+    .btn:active { transform: translateY(2px) scale(.99); box-shadow: 0 6px 16px rgba(240, 198, 116, .28), inset 0 1px 0 rgba(255, 255, 255, .4); }
+    .btn:disabled { filter: grayscale(.45); opacity: .7; cursor: not-allowed; }
     .btn.ghost {
-      flex: 0 0 auto;
-      padding: 15px 20px;
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid rgba(255, 255, 255, .22);
-      box-shadow: none;
-      letter-spacing: 2px;
+      flex: 0 0 auto; padding: 16px 20px;
+      background: rgba(255, 255, 255, .04); color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, .18); box-shadow: none; letter-spacing: 2px;
     }
-    .btn.ghost:active { background: rgba(255, 255, 255, .06); }
+    .btn.ghost:hover { color: var(--text); border-color: rgba(240, 198, 116, .4); }
+    .btn.ghost:active { background: rgba(255, 255, 255, .07); }
 
-    .status { font-size: 13px; color: var(--gold); margin-top: 14px; min-height: 18px; letter-spacing: 1px; }
+    .status { font-size: 13px; color: var(--gold); margin-top: 14px; min-height: 20px; letter-spacing: 1px; }
 
-    /* ===== 结果卡片网格 ===== */
+    /* 结果网格 */
     .result-grid { display: grid; gap: 12px; margin-top: 18px; }
     .result-grid.cols-1 { grid-template-columns: 1fr; }
     .result-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
     .result-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
 
     .hero-card {
-      position: relative;
-      background: linear-gradient(180deg, #172b40, var(--card));
-      border: 1px solid rgba(232, 179, 75, .18);
-      border-radius: 16px;
+      position: relative; overflow: hidden;
+      background: linear-gradient(165deg, #1a2d48, #0f1d31);
+      border: 1px solid rgba(240, 198, 116, .18);
+      border-radius: 18px;
       padding: 12px 10px 14px;
       text-align: center;
-      opacity: .45;
-      transition: opacity .25s ease, box-shadow .25s ease;
+      opacity: .38;
+      transition: opacity .3s ease, box-shadow .3s ease;
     }
     .hero-card.rolling, .hero-card.done { opacity: 1; }
-    .hero-card.rolling { animation: pulse .5s ease infinite; }
+    .hero-card.rolling { animation: cardRoll .45s ease-in-out infinite; }
+    .hero-card.rolling::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, .22) 50%, transparent 58%);
+      background-size: 220% 100%;
+      animation: shine 1.1s linear infinite;
+      pointer-events: none;
+    }
+    .hero-card.done { box-shadow: 0 10px 26px rgba(0, 0, 0, .4), 0 0 0 1px rgba(240, 198, 116, .3); }
+    .hero-card.settle { animation: settle .55s cubic-bezier(.2, .7, .3, 1.15); }
 
     .hero-card .lane-tag {
-      position: absolute; top: 8px; left: 8px;
-      font-size: 11px; font-weight: 600;
-      color: #1a1205;
-      padding: 2px 8px; border-radius: 999px;
-      background: var(--gold);
-      z-index: 2;
+      position: absolute; top: 9px; left: 9px; z-index: 2;
+      font-size: 11px; font-weight: 700; letter-spacing: .5px;
+      color: #241505; padding: 3px 9px; border-radius: 999px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .35);
     }
 
     .hero-card .img-box {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(255, 255, 255, .03);
-      border-radius: 12px;
-      overflow: hidden;
+      width: 100%; position: relative;
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(120% 120% at 50% 0%, rgba(255, 255, 255, .06), rgba(255, 255, 255, .01));
+      border-radius: 12px; overflow: hidden;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .04);
     }
     .cols-1 .img-box { height: 300px; }
     .cols-2 .img-box { height: 150px; }
-    .cols-3 .img-box { height: 118px; }
+    .cols-3 .img-box { height: 116px; }
     .hero-card .img-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .hero-card .fb {
-      width: 100%; height: 100%;
-      align-items: center; justify-content: center;
-      font-size: 20px; font-weight: 800; color: var(--gold);
-      letter-spacing: 3px;
+      width: 100%; height: 100%; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 800; color: var(--gold); letter-spacing: 3px;
     }
 
-    .hero-card .name { font-size: 17px; font-weight: 700; margin-top: 8px; line-height: 1.2; word-break: keep-all; }
-    /* 名字较长（如“元流之子(辅助)”）时自动缩小，避免折行 */
-    .hero-card .name.long { font-size: 13px; letter-spacing: -0.2px; }
+    .hero-card .name { font-size: 17px; font-weight: 700; margin-top: 9px; line-height: 1.2; word-break: keep-all; }
+    .hero-card .name.long { font-size: 13px; letter-spacing: -.2px; }
     .cols-1 .hero-card .name.long { font-size: 22px; }
     .hero-card .title { font-size: 11px; color: var(--muted); margin-top: 4px; }
     .cols-1 .hero-card .name { font-size: 30px; }
     .cols-1 .hero-card .title { font-size: 14px; }
     .cols-1 .fb { font-size: 30px; }
 
+    /* 大冒险附加内容 */
+    .hero-card .dare-extra {
+      margin-top: 9px; padding-top: 9px;
+      border-top: 1px dashed rgba(240, 198, 116, .22); text-align: left;
+      animation: fadeUp .4s ease backwards;
+    }
+    .hero-card .dare-skill { font-size: 12px; color: var(--gold-light); line-height: 1.45; word-break: break-word; }
+    .hero-card .dare-task { font-size: 12px; color: var(--text); margin-top: 5px; line-height: 1.55; word-break: break-word; }
+    .hero-card .dare-skill.rolling, .hero-card .dare-task.rolling { animation: txtFlicker .18s ease-in-out infinite; }
+    .hero-card .dare-btns { display: flex; gap: 8px; margin-top: 9px; align-items: stretch; }
+    .hero-card .dare-btn {
+      padding: 6px 9px; border-radius: 999px;
+      border: 1px solid rgba(240, 198, 116, .45);
+      background: rgba(240, 198, 116, .09); color: var(--gold);
+      font-size: 12px; line-height: 1.25; cursor: pointer;
+      transition: all .15s ease; white-space: nowrap; flex: 0 1 auto; min-width: 0;
+    }
+    .hero-card .dare-btn:hover { background: rgba(240, 198, 116, .18); }
+    .hero-card .dare-btn:active { background: rgba(240, 198, 116, .28); }
+    .hero-card .dare-btn-sm { padding: 6px 7px; font-size: 11px; }
+    .hero-card .dare-btn-grow { flex: 1 1 0; white-space: normal; }
+
+    /* 幸运儿 */
+    .lucky-list { display: flex; gap: 8px; margin-top: 12px; }
+    .lucky-card {
+      flex: 1 1 0; min-width: 0;
+      background: linear-gradient(160deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .01));
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: 13px; padding: 6px 5px;
+      cursor: pointer; text-align: center;
+      transition: transform .15s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
+    }
+    .lucky-card:active { transform: scale(.96); }
+    .lucky-card img { width: 100%; height: auto; display: block; border-radius: 9px; background: rgba(255, 255, 255, .05); }
+    .lucky-card .lucky-name {
+      display: block; font-size: 11px; color: var(--text); margin-top: 5px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .lucky-card.hit {
+      border-color: var(--gold);
+      background: linear-gradient(160deg, rgba(240, 198, 116, .16), rgba(240, 198, 116, .05));
+      box-shadow: 0 0 0 1.5px var(--gold), 0 6px 18px rgba(240, 198, 116, .4);
+      transform: translateY(-2px);
+    }
+    .lucky-card.hit .lucky-name { color: var(--gold); font-weight: 700; }
+    .lucky-count { font-size: 13px; color: var(--gold); margin-top: 13px; letter-spacing: 1px; }
+    .lucky-hint { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+    .lucky-card.rolling { animation: luckyRoll .35s ease-in-out infinite; }
+    .lucky-card.enter { animation: luckyIn .5s cubic-bezier(.2, .7, .3, 1.2) backwards; }
+
+    /* 随机事件常驻栏 */
+    .event-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+      background: rgba(8, 15, 28, .86);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    }
+    .event-strip {
+      max-width: 420px; margin: 0 auto; height: 42px; padding: 0 16px;
+      display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none;
+    }
+    .event-label {
+      font-size: 11px; color: var(--muted); letter-spacing: 1px;
+      padding: 3px 9px; border-radius: 6px; background: rgba(255, 255, 255, .07);
+    }
+    .event-time { font-size: 15px; font-weight: 600; color: var(--gold); font-variant-numeric: tabular-nums; }
+    .event-next { font-size: 12px; color: var(--muted); flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .event-arrow { font-size: 13px; color: var(--muted); transition: transform .25s ease; }
+    .event-bar.open .event-arrow { transform: rotate(180deg); }
+    .event-panel { max-width: 420px; margin: 0 auto; padding: 2px 16px 14px; }
+    .event-actions { display: flex; gap: 8px; align-items: center; }
+    .event-btn {
+      flex: 1; font-size: 14px; font-weight: 600; letter-spacing: 1px;
+      padding: 10px 0; border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, .16);
+      background: rgba(255, 255, 255, .05); color: var(--text); cursor: pointer;
+      transition: all .15s ease;
+    }
+    .event-btn:hover { background: rgba(255, 255, 255, .09); }
+    .event-btn:active { background: rgba(255, 255, 255, .13); }
+    .event-btn.primary {
+      background: linear-gradient(180deg, #ffe1a0, #f0c674 55%, #d9a44a);
+      color: #2a1b04; border: none; font-weight: 700;
+      box-shadow: 0 6px 16px rgba(240, 198, 116, .3);
+    }
+    .event-reset {
+      font-size: 11px; color: var(--muted); background: transparent;
+      border: none; cursor: pointer; text-decoration: underline;
+      opacity: .8; padding: 4px 2px;
+    }
+    .event-reset:hover { color: var(--text); }
+    .event-count { font-size: 11px; color: var(--muted); opacity: .7; margin-top: 9px; }
+
+    /* 随机事件弹层 */
+    .event-overlay {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(3, 7, 14, .66);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center; padding: 22px;
+    }
+    .event-modal {
+      width: 100%; max-width: 340px;
+      background: linear-gradient(165deg, #1b2f4a, #0e1a2c);
+      border: 1px solid rgba(240, 198, 116, .4);
+      border-radius: 22px; padding: 26px 20px; text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .6), 0 0 40px rgba(240, 198, 116, .15);
+      animation: modalIn .35s cubic-bezier(.2, .7, .3, 1.2);
+    }
+    .event-modal-title {
+      font-size: 21px; font-weight: 800; letter-spacing: 2px; margin-bottom: 14px;
+      background: linear-gradient(180deg, #fff6dc, #f0c674);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+    }
+    .event-modal-body { font-size: 15px; color: var(--text); line-height: 1.75; word-break: break-word; }
+    .event-modal-close {
+      margin-top: 20px; font-size: 14px; font-weight: 700; letter-spacing: 2px; color: #2a1b04;
+      background: linear-gradient(180deg, #ffe1a0, #f0c674 55%, #d9a44a);
+      border: none; border-radius: 999px; padding: 11px 30px; cursor: pointer;
+      box-shadow: 0 8px 20px rgba(240, 198, 116, .3);
+    }
+
     /* 动画 */
-    @keyframes pulse {
-      0%, 100% { box-shadow: 0 0 0 2px rgba(232, 179, 75, .25); }
-      50%      { box-shadow: 0 0 0 3px rgba(232, 179, 75, .55); }
+    @keyframes cardRoll {
+      0%, 100% { transform: perspective(700px) rotateX(0deg); box-shadow: 0 0 0 2px rgba(240, 198, 116, .18); }
+      50%      { transform: perspective(700px) rotateX(7deg); box-shadow: 0 0 0 3px rgba(240, 198, 116, .5), 0 14px 30px rgba(0, 0, 0, .45); }
     }
-    @keyframes pop {
-      0%   { transform: scale(.8); opacity: .2; }
-      60%  { transform: scale(1.06); opacity: 1; }
-      100% { transform: scale(1); opacity: 1; }
+    @keyframes shine { 0% { background-position: 130% 0; } 100% { background-position: -130% 0; } }
+    @keyframes settle {
+      0%   { transform: scale(.86) translateY(10px); box-shadow: 0 0 0 0 rgba(240, 198, 116, .75); }
+      45%  { transform: scale(1.05) translateY(0); box-shadow: 0 0 0 10px rgba(240, 198, 116, 0); }
+      70%  { transform: scale(.985); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(240, 198, 116, 0); }
     }
-    .hero-card.settle { animation: pop .35s ease; }
+    @keyframes modalIn {
+      0%   { transform: scale(.8) translateY(20px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: none; }
+    }
+    @keyframes txtFlicker {
+      0%, 100% { opacity: 1; }
+      50%      { opacity: .35; }
+    }
+    @keyframes luckyRoll {
+      0%, 100% { opacity: .55; transform: scale(.96); }
+      50%      { opacity: 1; transform: scale(1.03); }
+    }
+    @keyframes luckyIn {
+      from { opacity: 0; transform: translateY(12px) scale(.82); }
+      to   { opacity: 1; transform: none; }
+    }
   </style>
 </head>
 <body>
   <main class="app">
     <h1>王者荣耀 · 英雄抽签</h1>
-    <p class="sub">选好分路和人数，抽出你的开黑阵容</p>
+    <p class="sub">选好分路与人数，抽出你的开黑阵容</p>
+    <div class="divider" aria-hidden="true"></div>
 
     <!-- 选择器 -->
     <section class="panel">
       <div class="group">
-        <div class="group-label">选择分路</div>
+        <div class="group-label">选择分路（可多选）</div>
         <div class="chips" id="laneChips"></div>
+      </div>
+      <div class="group">
+        <div class="group-label">抽签模式</div>
+        <div class="chips" id="modeChips"></div>
       </div>
       <div class="group">
         <div class="group-label">开黑人数</div>
@@ -192,7 +377,49 @@
 
     <!-- 抽签结果 -->
     <div class="result-grid cols-2" id="resultGrid"></div>
+
+    <!-- 幸运儿 -->
+    <section class="panel lucky-panel">
+      <div class="group">
+        <div class="group-label">幸运儿 · 选人数</div>
+        <div class="chips" id="luckySizeChips"></div>
+      </div>
+      <div class="actions" style="margin-top: 12px;">
+        <button class="btn" id="luckyDrawBtn">抽幸运儿</button>
+      </div>
+      <p class="status" id="luckyStatus"></p>
+      <div class="lucky-list" id="luckyList"></div>
+      <div class="lucky-count" id="luckyCount">命中 0 / 0</div>
+      <div class="lucky-hint" id="luckyHint" style="display:none">建议：蹲他、抢他线、团战先集火</div>
+    </section>
   </main>
+
+  <!-- 随机事件常驻栏 -->
+  <footer class="event-bar" id="eventBar">
+    <div class="event-strip" id="eventStrip">
+      <span class="event-label">事件</span>
+      <span class="event-time" id="eventTime">00:00</span>
+      <span class="event-next" id="eventNext"></span>
+      <span class="event-arrow" id="eventArrow">▾</span>
+    </div>
+    <div class="event-panel" id="eventPanel" style="display:none">
+      <div class="event-actions">
+        <button class="event-btn primary" id="eventToggleBtn">开始游戏</button>
+        <button class="event-btn" id="eventPreviewBtn">预览</button>
+        <button class="event-reset" id="eventResetBtn">重置</button>
+      </div>
+      <div class="event-count" id="eventCount"></div>
+    </div>
+  </footer>
+
+  <!-- 随机事件弹层 -->
+  <div class="event-overlay" id="eventOverlay" style="display:none">
+    <div class="event-modal">
+      <h3 class="event-modal-title" id="eventModalTitle"></h3>
+      <p class="event-modal-body" id="eventModalBody"></p>
+      <button class="event-modal-close" id="eventModalClose">关闭</button>
+    </div>
+  </div>
 
   <script>
     // ===== 英雄数据（已过滤，内嵌，避免 fetch 本地文件跨域报错） =====
@@ -336,21 +563,121 @@
     { "ename": 138, "cname": "王维", "title": "空山遗客", "roles": "3" }
   ];
 
+    // ============================================================
+    // ============ 可维护数据区（增删只改这里，别动逻辑） ============
+    // ============================================================
+
+    // 召唤师技能池：常驻 11 条 + 赛季限定 1 条（雾行千山）。
+    // 赛季下架时，只需把「雾行千山」这条的 enabled 改成 false，其余 11 条不受影响。
+    const DASHEN_SKILLS = [
+      { name: '惩击',     enabled: true },
+      { name: '终结',     enabled: true },
+      { name: '狂暴',     enabled: true },
+      { name: '疾跑',     enabled: true },
+      { name: '治疗术',   enabled: true },
+      { name: '干扰',     enabled: true },
+      { name: '晕眩',     enabled: true },
+      { name: '净化',     enabled: true },
+      { name: '弱化',     enabled: true },
+      { name: '闪现',     enabled: true },
+      { name: '传送',     enabled: true },
+      { name: '雾行千山', enabled: true },
+    ];
+
+    // 大冒险题库（字符串数组，可直接增删）
+    const DASHEN_TASKS = [
+      '模仿一位英雄的台词，用最浮夸的语气念出来，让队友猜是谁',
+      '下一局全程只用打字发信号，不许开麦',
+      '让队友指定一个英雄，你用它打一局并坚持不换',
+      '全程不许回城补血，只能靠野怪和技能回血',
+      '开局 5 分钟内不许吃中线，把线让给队友',
+      '每杀一个敌人就喊一句「就这？」，没杀到也喊',
+      '本局只出三件装备，其余钱攒着不许花',
+      '死亡一次就在复活后绕自家高地跑一圈',
+      '用语音给队友唱两句你最喜欢的歌',
+      '下一局把大招只留给残血的敌人，不许抢人头',
+      '全程不许主动发起团战，只能被动接团',
+      '每拆一座塔就打字发一个动物 emoji',
+      '让队友给你起个外号，本局在公屏喊出来',
+      '开局第一件装备必须出鞋子',
+      '全程只说五个字以内的句子，多一个字喝口水',
+      '把本局的第一滴血让给队友，自己只拿助攻',
+      '每次回城前先在原地转三圈',
+      '用「老师讲课」的语气给队友讲解你下一个操作',
+      '全程不许看小地图，队友提醒一次就做一个俯卧撑',
+      '死亡后公屏打出「这波我很秀，你信吗」',
+      '下一局选一个你从没玩过的英雄',
+      '每次补到兵就小声「嘿嘿」一下',
+      '把手机音量调到队友能听到，播一段你最羞耻的铃声',
+      '全程不许使用闪现，靠走位躲技能',
+      '每输一波团就夸对手一句「打得好」',
+      '用第三人称描述自己的每一个操作，像解说一样',
+      '本局只许走一条路，绝不支援',
+      '开局先让对手推掉你一座塔再认真打',
+      '全程不许拿红蓝 buff，都留给队友',
+      '每杀一个人就送队友一句土味情话',
+      '死亡后假装「掉线」5 秒再回游戏',
+      '把「撤退」信号设置成连发，队友乱上就点三下',
+    ];
+
+    // 随机事件题库（字符串数组，可直接增删）
+    const RANDOM_EVENTS = [
+      '天降奇兵：本局双方随机互换一名英雄',
+      '经济危机：全员金币减少 500，看谁心态先崩',
+      '野区暴走：红蓝 buff 刷新速度翻倍，持续 3 分钟',
+      '迷雾降临：全员视野范围缩小 30%，持续 2 分钟',
+      '双倍伤害：接下来 1 分钟里，全员伤害翻倍',
+      '龟速时刻：全员移速降低 20%，持续 90 秒',
+      '富甲一方：每人获得 800 金币的意外之财',
+      '命悬一线：全员血量上限减半，持续 2 分钟',
+      '复活加速：死亡复活时间减半，持续 3 分钟',
+      '沉默禁令：接下来 1 分钟禁止打字和语音交流',
+      '天神下凡：随机一名英雄获得 1 秒短暂无敌',
+      '装备打折：接下来 2 分钟装备价格 8 折',
+      '反伤时刻：全员获得 10% 反伤，持续 90 秒',
+      '视野共享：双方小地图互相可见，持续 1 分钟',
+      '塔防失灵：防御塔伤害减半，持续 2 分钟',
+      '幸运金币：随机一人瞬间满金币',
+      '团战号角：下一波兵线强化，小兵伤害翻倍',
+      '闪现免费：接下来 2 分钟闪现冷却归零',
+      '冰霜领域：全员技能冷却增加 20%，持续 2 分钟',
+      '吸血狂欢：全员获得 15% 吸血，持续 90 秒',
+      '疾风骤雨：全图攻速提升 30%，持续 2 分钟',
+      '视野迷雾：红方视野被屏蔽，持续 1 分钟',
+      '双倍经验：全员经验获取翻倍，持续 3 分钟',
+      '复活审判：下一名阵亡者额外等待 10 秒复活',
+      '装备大挪移：随机互换两人的一件装备',
+      '隐身模式：全员短暂进入隐身，持续 30 秒',
+      '塔皮大放送：每座塔额外掉落 200 金币',
+      '王者审判：随机标记一人为「集火目标」2 分钟',
+      '暴击天堂：全员暴击率提升 20%，持续 2 分钟',
+      '逆风翻盘：落后方获得 500 金币补偿',
+      '沉默诅咒：随机一人技能被沉默 15 秒',
+      '决胜时刻：最后 2 分钟全体移速提升 15%',
+    ];
+
+    // 随机事件触发点（分钟）。增删触发点只改这一处。
+    const EVENT_MINUTES = [5, 10, 15, 20, 25, 30, 35];
+
     // ===== 配置 =====
     const LANES = [
-      { key: 'all', label: '不限分路', role: null, color: '#e8b34b' },
-      { key: '1',   label: '对抗路',   role: '1',  color: '#e86a4a' },
-      { key: '2',   label: '打野',     role: '2',  color: '#9b6bff' },
-      { key: '3',   label: '中路',     role: '3',  color: '#4aa3e8' },
-      { key: '5',   label: '辅助',     role: '5',  color: '#3fc6c0' },
-      { key: '4',   label: '射手',     role: '4',  color: '#4ac98a' },
+      { key: '1', label: '对抗路', color: '#e86a4a' },
+      { key: '2', label: '打野',   color: '#9b6bff' },
+      { key: '3', label: '中路',   color: '#4aa3e8' },
+      { key: '4', label: '射手',   color: '#4ac98a' },
+      { key: '5', label: '辅助',   color: '#3fc6c0' },
     ];
     const SIZES = [
-      { n: 1, label: '单排' },
-      { n: 2, label: '双排' },
-      { n: 3, label: '三排' },
-      { n: 4, label: '四排' },
-      { n: 5, label: '五排' },
+      { key: '1', n: 1, label: '单排' },
+      { key: '2', n: 2, label: '双排' },
+      { key: '3', n: 3, label: '三排' },
+      { key: '4', n: 4, label: '四排' },
+      { key: '5', n: 5, label: '五排' },
+    ];
+    const LUCKY_SIZES = [1, 2, 3, 4, 5];
+    const MODES = [
+      { key: 'normal', label: '普通抽签' },
+      { key: 'dare',   label: '大冒险' },
     ];
     // 逐级减速的闪烁节奏（毫秒），越到后面间隔越长，制造“快→慢”的期待感
     const ROLL_DELAYS = [55, 55, 60, 60, 65, 72, 80, 90, 102, 116, 132, 152, 176, 205, 240, 280];
@@ -358,17 +685,53 @@
 
     // ===== 页面元素 =====
     const laneChipsEl = document.getElementById('laneChips');
+    const modeChipsEl = document.getElementById('modeChips');
     const sizeChipsEl = document.getElementById('sizeChips');
     const gridEl      = document.getElementById('resultGrid');
     const drawBtn     = document.getElementById('drawBtn');
     const resetBtn    = document.getElementById('resetBtn');
     const statusEl    = document.getElementById('status');
 
-    // ===== 状态 =====
-    let currentLane = 'all';
+    const luckySizeChipsEl = document.getElementById('luckySizeChips');
+    const luckyDrawBtn     = document.getElementById('luckyDrawBtn');
+    const luckyList        = document.getElementById('luckyList');
+    const luckyCount       = document.getElementById('luckyCount');
+    const luckyHint        = document.getElementById('luckyHint');
+    const luckyStatus      = document.getElementById('luckyStatus');
+
+    const eventTimeEl      = document.getElementById('eventTime');
+    const eventNextEl      = document.getElementById('eventNext');
+    const eventCountEl     = document.getElementById('eventCount');
+    const eventToggleBtn   = document.getElementById('eventToggleBtn');
+    const eventPreviewBtn  = document.getElementById('eventPreviewBtn');
+    const eventResetBtn    = document.getElementById('eventResetBtn');
+    const eventBar         = document.getElementById('eventBar');
+    const eventStrip       = document.getElementById('eventStrip');
+    const eventPanel       = document.getElementById('eventPanel');
+    const eventOverlay     = document.getElementById('eventOverlay');
+    const eventModalTitle  = document.getElementById('eventModalTitle');
+    const eventModalBody   = document.getElementById('eventModalBody');
+    const eventModalClose  = document.getElementById('eventModalClose');
+
+    // ===== 主抽签状态 =====
+    let selectedLanes = new Set(LANES.map(l => l.key)); // 默认全选，等价旧版「不限分路」
     let currentSize = 1;
-    let used = new Set();   // 本轮已经抽过的英雄 ename，避免重复；点“重置”清空
+    let dareMode = false;
     let drawing = false;
+
+    // ===== 幸运儿状态 =====
+    let luckySize = 1;
+    let luckyPicked = [];
+    let luckyHit = new Set();
+    let luckyBusy = false;
+
+    // ===== 随机事件状态 =====
+    let evStartTs = 0;        // 计时开始（或累计）的基准时间戳
+    let evPausedAccum = 0;    // 累计暂停时长（毫秒）
+    let evRunning = false;
+    let evPausedAt = 0;       // 本次暂停发生的时间点
+    let evFrozenElapsed = 0;  // 暂停时刻已用时（毫秒）
+    let evFired = new Set();  // 已触发的分钟点
 
     // 官方立绘链接（ename 换成英雄编号）
     function imgUrl(ename) {
@@ -382,7 +745,11 @@
 
     // 取英雄的分路列表
     function heroLanes(h) { return (h.roles || '').split('|').filter(Boolean); }
-    function laneLabel(role) { return (LANES.find(l => l.role === role) || {}).label || ''; }
+    function laneLabel(role) { return (LANES.find(l => l.key === role) || {}).label || ''; }
+    function laneColor(role) { return (LANES.find(l => l.key === role) || {}).color || '#e8b34b'; }
+
+    // 从数组里均匀随机取一条；空数组返回 null（供兜底）
+    function randomOf(arr) { return (arr && arr.length) ? arr[Math.floor(Math.random() * arr.length)] : null; }
 
     // 根据人数决定结果网格列数：单排用大卡片，2/4 人两列，3/5 人三列
     function colsClass(n) {
@@ -420,41 +787,51 @@
 
     function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
+    // 单条文字快速滚动后定格（用于「换一个 / 换个大冒险」的重抽动画）
+    async function reRollText(el, getText, settle) {
+      const steps = [65, 65, 75, 85, 95, 110, 130, 160];
+      el.classList.add('rolling');
+      for (let i = 0; i < steps.length; i++) {
+        el.textContent = getText();
+        await sleep(steps[i]);
+      }
+      el.classList.remove('rolling');
+      el.textContent = settle();
+    }
+
     // 抽签前预加载最终立绘，保证定格瞬间图片立即出现
     function preload(picked) {
       picked.forEach(p => { const im = new Image(); im.src = imgUrl(p.hero.ename); });
     }
 
-    // ===== 抽签逻辑：抽出 size 个“不重复英雄 + 不重复分路” =====
-    function pickTeam(laneKey, size) {
-      // 决定每个坑位对应的分路
-      let slots;
-      if (laneKey === 'all') {
-        // 不限分路：随机取 size 个不同分路（例如五排 = 每路各一个）
-        const lanes = ['1', '2', '3', '4', '5'];
-        for (let i = lanes.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [lanes[i], lanes[j]] = [lanes[j], lanes[i]];
-        }
-        slots = lanes.slice(0, size);
-      } else {
-        slots = new Array(size).fill(laneKey);   // 指定分路：size 个英雄都来自该分路
-      }
+    // ===== 抽签逻辑：抽出 size 个「分路随机 + 同局不重复英雄」 =====
+    function pickTeam(lanes, size) {
+      // 对 n 个坑位，逐个从 L 中均匀随机取一路（有放回），不保证各路次数相等
+      const slots = [];
+      for (let i = 0; i < size; i++) slots.push(lanes[Math.floor(Math.random() * lanes.length)]);
 
       const picked = [];
       const pickedEnames = new Set();
       slots.forEach(lane => {
-        const candidates = heroList.filter(h => heroLanes(h).indexOf(lane) !== -1);
-        let avail = candidates.filter(h => !used.has(h.ename) && !pickedEnames.has(h.ename));
-        if (avail.length === 0) {
-          // 该分路可用的都抽过了：开启新一轮（清空历史，但保留本轮已抽的）
-          used.clear();
-          avail = candidates.filter(h => !pickedEnames.has(h.ename));
-        }
+        const candidates = candidatesFor(lane);
+        let avail = candidates.filter(h => !pickedEnames.has(h.ename));
+        if (avail.length === 0) avail = candidates; // 兜底：该路英雄本轮已用完，允许复用
         const hero = avail[Math.floor(Math.random() * avail.length)];
-        picked.push({ hero: hero, lane: lane });
+
+        const item = { hero: hero, lane: lane };
+        if (dareMode) {
+          const skillPool = DASHEN_SKILLS.filter(s => s.enabled);
+          const skill = randomOf(skillPool);
+          item.isDare = true;
+          item.skill = skill ? skill.name : null;
+          item.task = randomOf(DASHEN_TASKS);
+        } else {
+          item.isDare = false;
+          item.skill = null;
+          item.task = null;
+        }
+        picked.push(item);
         pickedEnames.add(hero.ename);
-        used.add(hero.ename);
       });
       return picked;
     }
@@ -475,7 +852,7 @@
         const tag = document.createElement('span');
         tag.className = 'lane-tag';
         tag.textContent = laneLabel(p.lane);
-        tag.style.background = (LANES.find(l => l.role === p.lane) || {}).color || '#e8b34b';
+        tag.style.background = laneColor(p.lane);
         card.appendChild(tag);
 
         const box = document.createElement('div');
@@ -491,10 +868,85 @@
         title.className = 'title'; title.textContent = '';
         card.appendChild(title);
 
+        // 大冒险附加内容（默认隐藏）
+        const extra = document.createElement('div');
+        extra.className = 'dare-extra';
+        extra.style.display = 'none';
+        const skillEl = document.createElement('div');
+        skillEl.className = 'dare-skill';
+        const taskEl = document.createElement('div');
+        taskEl.className = 'dare-task';
+
+        // 底部按钮行：换一个（技能）+ 换个大冒险（任务），并排
+        const btnRow = document.createElement('div');
+        btnRow.className = 'dare-btns';
+
+        const skillBtn = document.createElement('button');
+        skillBtn.type = 'button';
+        skillBtn.className = 'dare-btn dare-btn-sm';
+        skillBtn.textContent = '换一个';
+        skillBtn.addEventListener('click', async function (e) {
+          e.stopPropagation();
+          if (skillBtn.disabled) return;
+          skillBtn.disabled = true;
+          const pool = DASHEN_SKILLS.filter(s => s.enabled);
+          await reRollText(skillEl,
+            () => { const s = randomOf(pool); return '召唤师技能：' + (s ? s.name : '题库暂无内容'); },
+            () => { const s = randomOf(pool); card._skill = s ? s.name : null; return '召唤师技能：' + (card._skill || '题库暂无内容'); }
+          );
+          skillBtn.disabled = false;
+        });
+
+        const taskBtn = document.createElement('button');
+        taskBtn.type = 'button';
+        taskBtn.className = 'dare-btn dare-btn-grow';
+        taskBtn.textContent = '换个大冒险';
+        taskBtn.addEventListener('click', async function (e) {
+          e.stopPropagation();
+          if (taskBtn.disabled) return;
+          taskBtn.disabled = true;
+          await reRollText(taskEl,
+            () => randomOf(DASHEN_TASKS) || '题库暂无内容',
+            () => { card._task = randomOf(DASHEN_TASKS) || '题库暂无内容'; return card._task; }
+          );
+          taskBtn.disabled = false;
+        });
+
+        btnRow.appendChild(skillBtn);
+        btnRow.appendChild(taskBtn);
+
+        extra.appendChild(skillEl);
+        extra.appendChild(taskEl);
+        extra.appendChild(btnRow);
+        card.appendChild(extra);
+
         gridEl.appendChild(card);
         card.dataset.lane = p.lane;
       });
       return Array.from(gridEl.children);
+    }
+
+    // 根据当前模式 + 卡片是否含大冒险数据，决定附加内容的显示/隐藏与文本
+    function applyDareToCard(card) {
+      const extra = card.querySelector('.dare-extra');
+      if (!extra) return;
+      const skill = card._skill;
+      const task = card._task;
+      if (dareMode && (skill != null || task != null)) {
+        extra.querySelector('.dare-skill').textContent = '召唤师技能：' + (skill || '题库暂无内容');
+        extra.querySelector('.dare-task').textContent = task || '题库暂无内容';
+        extra.style.display = 'block';
+      } else {
+        extra.querySelector('.dare-skill').textContent = '';
+        extra.querySelector('.dare-task').textContent = '';
+        extra.style.display = 'none';
+      }
+    }
+
+    function renderDare(card, item) {
+      card._skill = item.skill;
+      card._task = item.task;
+      applyDareToCard(card);
     }
 
     // 发一张牌：快速随机闪烁 → 逐级减速 → 定格
@@ -507,16 +959,22 @@
       }
       card.classList.remove('rolling');
       renderCard(card, final.hero);      // 定格在最终结果
+      renderDare(card, final);
       card.classList.add('done', 'settle');
     }
 
     // 主流程：抽签 + 逐张发牌
     async function startDraw() {
       if (drawing) return;
+      const lanes = Array.from(selectedLanes);
+      if (lanes.length === 0) {
+        statusEl.textContent = '至少选择一个分路';
+        return;
+      }
       drawing = true;
       setBusy(true);
 
-      const picked = pickTeam(currentLane, currentSize);
+      const picked = pickTeam(lanes, currentSize);
       preload(picked);
       const slots = buildSlots(picked);
 
@@ -532,19 +990,29 @@
       drawing = false;
     }
 
-    // 抽签中：禁用按钮和选择器，按钮变“抽签中…”，不可点击
+    // 抽签中：禁用主抽签相关控件，按钮变“抽签中…”，不可点击
     function setBusy(b) {
       drawBtn.disabled = b;
       resetBtn.disabled = b;
-      document.querySelectorAll('.chip').forEach(c => (c.disabled = b));
+      [laneChipsEl, modeChipsEl, sizeChipsEl].forEach(el => {
+        el.querySelectorAll('.chip').forEach(c => (c.disabled = b));
+      });
       if (b) drawBtn.textContent = '抽签中…';
     }
 
-    // 重置：清空历史与结果
+    // 重置：清空主抽签结果，不碰幸运儿 / 计时 / 分路 / 模式
     function resetAll() {
       if (drawing) return;
-      used.clear();
       gridEl.innerHTML = '';
+      gridEl.className = 'result-grid cols-2';
+      statusEl.textContent = '';
+      drawBtn.textContent = '开始抽签';
+    }
+
+    // 分路 chip 状态一变：立即清空结果区 + 复位主按钮文案
+    function clearResultForLaneChange() {
+      gridEl.innerHTML = '';
+      gridEl.className = 'result-grid cols-2';
       statusEl.textContent = '';
       drawBtn.textContent = '开始抽签';
     }
@@ -555,25 +1023,259 @@
       c.type = 'button';
       c.className = 'chip' + (isActive ? ' active' : '');
       c.textContent = item.label;
+      if (item.key != null) c.dataset.key = item.key;
       c.addEventListener('click', onClick);
       parent.appendChild(c);
       return c;
     }
-    LANES.forEach(l => makeChip(laneChipsEl, l, l.key === currentLane, () => {
+
+    // 分路：5 个多选 chip + 1 个「全选」chip
+    function syncLaneChips() {
+      laneChipsEl.querySelectorAll('.chip').forEach(c => {
+        const key = c.dataset.key;
+        if (key === 'all') c.classList.toggle('active', selectedLanes.size === LANES.length);
+        else c.classList.toggle('active', selectedLanes.has(key));
+      });
+    }
+    LANES.forEach(l => makeChip(laneChipsEl, l, selectedLanes.has(l.key), () => {
       if (drawing) return;
-      currentLane = l.key;
-      laneChipsEl.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-      laneChipsEl.children[LANES.indexOf(l)].classList.add('active');
+      if (selectedLanes.has(l.key)) selectedLanes.delete(l.key);
+      else selectedLanes.add(l.key);
+      syncLaneChips();
+      clearResultForLaneChange();
     }));
+    makeChip(laneChipsEl, { key: 'all', label: '全选' }, selectedLanes.size === LANES.length, () => {
+      if (drawing) return;
+      if (selectedLanes.size === LANES.length) selectedLanes.clear();
+      else LANES.forEach(l => selectedLanes.add(l.key));
+      syncLaneChips();
+      clearResultForLaneChange();
+    });
+
+    // 抽签模式：普通抽签 / 大冒险
+    function setDareMode(dare) {
+      dareMode = dare;
+      modeChipsEl.querySelectorAll('.chip').forEach(c =>
+        c.classList.toggle('active', (c.dataset.key === 'dare') === dareMode)
+      );
+      gridEl.querySelectorAll('.hero-card').forEach(card => applyDareToCard(card));
+    }
+    MODES.forEach(m => makeChip(modeChipsEl, m, (m.key === 'dare') === dareMode, () => {
+      setDareMode(m.key === 'dare');
+    }));
+
+    // 开黑人数
     SIZES.forEach(s => makeChip(sizeChipsEl, s, s.n === currentSize, () => {
       if (drawing) return;
       currentSize = s.n;
-      sizeChipsEl.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-      sizeChipsEl.children[SIZES.indexOf(s)].classList.add('active');
+      sizeChipsEl.querySelectorAll('.chip').forEach(c =>
+        c.classList.toggle('active', c.dataset.key === s.key)
+      );
     }));
+
+    // ===== 幸运儿 =====
+    function fillLuckyCard(card, h) {
+      const img = card.querySelector('img');
+      img.alt = h.cname;
+      img.style.display = 'block';
+      img.onerror = function () { img.style.display = 'none'; };
+      img.src = imgUrlSmall(h.ename);
+      card.querySelector('.lucky-name').textContent = h.cname;
+    }
+
+    function makeLuckyCard(h, index) {
+      const card = document.createElement('div');
+      card.className = 'lucky-card enter';
+      card.dataset.ename = h.ename;
+      card.style.animationDelay = (index * 70) + 'ms';
+
+      const img = document.createElement('img');
+      img.alt = h.cname;
+      const name = document.createElement('span');
+      name.className = 'lucky-name';
+      card.appendChild(img);
+      card.appendChild(name);
+      fillLuckyCard(card, h);
+
+      card.addEventListener('click', () => {
+        if (luckyHit.has(h.ename)) luckyHit.delete(h.ename);
+        else luckyHit.add(h.ename);
+        card.classList.toggle('hit', luckyHit.has(h.ename));
+        updateLuckyMeta();
+      });
+      return card;
+    }
+
+    function renderLucky() {
+      luckyList.innerHTML = '';
+      luckyPicked.forEach((h, i) => luckyList.appendChild(makeLuckyCard(h, i)));
+      updateLuckyMeta();
+    }
+
+    async function drawLucky() {
+      if (luckyBusy) return;
+      luckyBusy = true;
+      const isRedraw = luckyPicked.length > 0;
+
+      // 先确定最终结果
+      const idx = heroList.map((_, i) => i);
+      for (let i = idx.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [idx[i], idx[j]] = [idx[j], idx[i]];
+      }
+      const final = idx.slice(0, luckySize).map(i => heroList[i]);
+
+      // 摆空位，快速闪烁随机英雄（洗牌动画）
+      luckyList.innerHTML = '';
+      for (let i = 0; i < luckySize; i++) {
+        const card = document.createElement('div');
+        card.className = 'lucky-card rolling';
+        const img = document.createElement('img');
+        img.alt = '';
+        const name = document.createElement('span');
+        name.className = 'lucky-name';
+        card.appendChild(img);
+        card.appendChild(name);
+        luckyList.appendChild(card);
+      }
+      const cards = Array.from(luckyList.children);
+      const steps = [70, 70, 80, 90, 100, 120, 150];
+      for (let s = 0; s < steps.length; s++) {
+        cards.forEach(c => fillLuckyCard(c, randomOf(heroList)));
+        await sleep(steps[s]);
+      }
+
+      // 定格：替换为最终结果并逐个弹入
+      luckyPicked = final;
+      luckyHit = new Set();
+      renderLucky();
+      luckyStatus.textContent = isRedraw ? '已替换' : '';
+      luckyBusy = false;
+    }
+
+    function updateLuckyMeta() {
+      luckyCount.textContent = '命中 ' + luckyHit.size + ' / ' + luckyPicked.length;
+      luckyHint.style.display = luckyHit.size >= 1 ? 'block' : 'none';
+    }
+
+    LUCKY_SIZES.forEach(n => makeChip(luckySizeChipsEl, { key: String(n), label: String(n) }, n === luckySize, () => {
+      luckySize = n;
+      luckySizeChipsEl.querySelectorAll('.chip').forEach(c =>
+        c.classList.toggle('active', c.dataset.key === String(n))
+      );
+    }));
+    luckyDrawBtn.addEventListener('click', drawLucky);
+
+    // ===== 随机事件 =====
+    function evElapsed() {
+      if (!evStartTs) return 0;
+      if (evRunning) return Date.now() - evStartTs - evPausedAccum;
+      return evFrozenElapsed;
+    }
+
+    function fmtTime(ms) {
+      const totalSec = Math.floor(ms / 1000);
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+
+    function nextEventInfo(ms) {
+      const sec = ms / 1000;
+      for (let i = 0; i < EVENT_MINUTES.length; i++) {
+        const target = EVENT_MINUTES[i] * 60;
+        if (target > sec) {
+          const remain = Math.ceil(target - sec);
+          return '距下一个事件 ' + Math.floor(remain / 60) + ' 分 ' + (remain % 60) + ' 秒';
+        }
+      }
+      return '本轮事件已全部触发';
+    }
+
+    function showEventModal(title, body) {
+      eventModalTitle.textContent = title;
+      eventModalBody.textContent = body;
+      eventOverlay.style.display = 'flex';
+    }
+    function closeEventModal() { eventOverlay.style.display = 'none'; }
+
+    function evTick() {
+      const elapsed = evElapsed();
+      eventTimeEl.textContent = fmtTime(elapsed);
+      eventNextEl.textContent = nextEventInfo(elapsed);
+
+      if (evRunning) {
+        const sec = elapsed / 1000;
+        const newly = [];
+        EVENT_MINUTES.forEach(m => {
+          if (sec >= m * 60 && !evFired.has(m)) newly.push(m);
+        });
+        if (newly.length) {
+          newly.forEach(m => evFired.add(m));
+          // 后台一次跨过多个点时，只弹最靠近当前时刻的那一个，其余标记为已触发
+          const target = newly[newly.length - 1];
+          showEventModal('第 ' + target + ' 分钟', randomOf(RANDOM_EVENTS) || '题库暂无内容');
+        }
+      }
+    }
+
+    eventToggleBtn.addEventListener('click', () => {
+      if (!evStartTs) {
+        evStartTs = Date.now();
+        evPausedAccum = 0;
+        evRunning = true;
+        evFrozenElapsed = 0;
+        eventToggleBtn.textContent = '暂停';
+      } else if (evRunning) {
+        evFrozenElapsed = Date.now() - evStartTs - evPausedAccum;
+        evRunning = false;
+        evPausedAt = Date.now();
+        eventToggleBtn.textContent = '继续';
+      } else {
+        const now = Date.now();
+        evPausedAccum += now - evPausedAt;
+        evRunning = true;
+        eventToggleBtn.textContent = '暂停';
+      }
+    });
+
+    eventResetBtn.addEventListener('click', () => {
+      evStartTs = 0;
+      evPausedAccum = 0;
+      evRunning = false;
+      evPausedAt = 0;
+      evFrozenElapsed = 0;
+      evFired = new Set();
+      eventToggleBtn.textContent = '开始游戏';
+      eventTimeEl.textContent = '00:00';
+      eventNextEl.textContent = nextEventInfo(0);
+    });
+
+    eventPreviewBtn.addEventListener('click', () => {
+      showEventModal('事件预览', randomOf(RANDOM_EVENTS) || '题库暂无内容');
+    });
+
+    eventOverlay.addEventListener('click', (e) => {
+      if (e.target === eventOverlay) closeEventModal();
+    });
+    eventModalClose.addEventListener('click', closeEventModal);
+
+    // 点细条任意处展开/收起，只改面板显示，不动计时
+    eventStrip.addEventListener('click', () => {
+      const open = eventPanel.style.display !== 'none';
+      eventPanel.style.display = open ? 'none' : 'block';
+      eventBar.classList.toggle('open', !open);
+    });
+
+    // 事件栏文案由数组长度自动算出，不手写数字
+    eventCountEl.textContent = '共 ' + EVENT_MINUTES.length + ' 个事件点';
+    eventTimeEl.textContent = '00:00';
+    eventNextEl.textContent = nextEventInfo(0);
 
     drawBtn.addEventListener('click', startDraw);
     resetBtn.addEventListener('click', resetAll);
+
+    setInterval(evTick, 500);
   </script>
 </body>
 </html>
